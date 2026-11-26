@@ -14,6 +14,13 @@ class Store:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
+        # 发布撤回流程的有效处分版本号：任何一次受理/复核/发布都会推进，
+        # 发布页和快照页刷新后都读同一个 revision，保证两边看到同一份处分。
+        self.revision = 0
+
+    def bump_revision(self) -> int:
+        self.revision += 1
+        return self.revision
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)
